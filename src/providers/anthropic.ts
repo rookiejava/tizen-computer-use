@@ -1,0 +1,103 @@
+import Anthropic from '@anthropic-ai/sdk'
+import { AIProvider, ComputerUseAction, ProviderResponse } from './base'
+
+type AnthropicContentBlock = {
+  type?: string
+  text?: string
+  name?: string
+  input?: Record<string, unknown>
+}
+
+export class AnthropicProvider implements AIProvider {
+  public readonly name = 'anthropic'
+
+  private readonly client: Anthropic
+
+  constructor() {
+    const apiKey = process.env.ANTHROPIC_API_KEY
+
+    if (!apiKey) {
+      throw new Error('ANTHROPIC_API_KEY is required for Anthropic provider')
+    }
+
+    this.client = new Anthropic({ apiKey })
+  }
+
+  async sendMessage(
+    messages: any[],
+    screenshotBase64: string,
+    displayWidth: number,
+    displayHeight: number
+  ): Promise<ProviderResponse> {
+    const response = await this.client.beta.messages.create({
+      model: 'claude-opus-4-5',
+      max_tokens: 1024,
+      betas: ['computer-use-2025-11-24'],
+      tools: [
+        {
+          type: 'computer_20251124',
+          name: 'computer',
+          display_width_px: displayWidth,
+          display_height_px: displayHeight,
+          display_number: 1
+        }
+      ],
+      messages: [
+        ...messages,
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: 'image/png',
+                data: screenshotBase64
+              }
+            }
+          ]
+        }
+      ]
+    } as any)
+
+    const content = (response.content ?? []) as AnthropicContentBlock[]
+    const actions: ComputerUseAction[] = []
+    const textBlocks: string[] = []
+
+    for (const block of content) {
+      if (block.type === 'text' && block.text) {
+        textBlocks.push(block.text)
+      }
+
+      if (block.type === 'tool_use' && block.name === 'computer') {
+        actions.push(this.mapToolUse(block.input ?? {}))
+      }
+    }
+
+    return {
+      actions,
+      text: textBlocks.join('\n').trim(),
+      stopReason: response.stop_reason === 'tool_use'
+        ? 'tool_use'
+        : response.stop_reason === 'end_turn'
+          ? 'end_turn'
+          : 'other'
+    }
+  }
+
+  private mapToolUse(input: Record<string, unknown>): ComputerUseAction {
+    const action = String(input.action ?? '')
+    const coordinate = Array.isArray(input.coordinate)
+      ? input.coordinate.filter((value): value is number => typeof value === 'number')
+      : undefined
+
+    return {
+      type: action,
+      coordinate,
+      text: typeof input.text === 'string' ? input.text : undefined,
+      key: typeof input.key === 'string' ? input.key : undefined,
+      scroll_direction: typeof input.scroll_direction === 'string' ? input.scroll_direction : undefined,
+      scroll_amount: typeof input.scroll_amount === 'number' ? input.scroll_amount : undefined
+    }
+  }
+}

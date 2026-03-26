@@ -1,0 +1,32 @@
+# 진행 상황
+
+## 완료된 작업
+- [x] 프로젝트 초기 셋업 (package.json, tsconfig, 전체 파일 구조)
+- [x] src/types.ts
+- [x] src/transport.ts
+- [x] src/screenshot.ts
+- [x] src/input.ts
+- [x] src/keyboard.ts
+- [x] src/index.ts
+- [x] src/providers/base.ts
+- [x] src/providers/anthropic.ts
+- [x] src/providers/openai.ts
+- [x] src/providers/index.ts
+- [x] src/agent-loop.ts
+- [x] src/cli.ts
+- [x] 컴파일 확인 (npm run build 통과)
+
+## 현재 진행 중
+- [ ] 실기기 연결 테스트 준비
+
+## 다음 할 일
+- [ ] 실기기 연결 테스트 (tizen-cu screenshot)
+- [ ] click/scroll 동작 확인
+- [ ] agent loop 엔드투엔드 테스트
+
+## 이슈 및 메모
+(없음)
+
+## 세션 재개 방법
+새 Codex 세션 시작 시 아래 문장을 첫 줄에 붙여넣을 것:
+"AGENTS.md와 docs/progress.md를 읽고 현재 상태를 파악한 뒤 작업을 이어서 진행해줘."
