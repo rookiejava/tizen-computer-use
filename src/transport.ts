@@ -2,6 +2,7 @@ import { exec } from 'node:child_process'
 import { promisify } from 'node:util'
 
 const execAsync = promisify(exec)
+let isRoot = false
 
 async function run(command: string): Promise<string> {
   try {
@@ -17,8 +18,13 @@ async function run(command: string): Promise<string> {
 }
 
 export async function ensureRoot(): Promise<void> {
+  if (isRoot) {
+    return
+  }
+
   try {
     await run('sdb root on')
+    isRoot = true
     console.log('[transport] sdb root on succeeded')
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

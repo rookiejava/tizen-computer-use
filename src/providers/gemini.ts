@@ -21,6 +21,7 @@ export class GeminiProvider implements AIProvider {
 
     this.client = new GoogleGenerativeAI(apiKey)
     this.modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+    console.log(`[gemini] using model: ${this.modelName}`)
   }
 
   async sendMessage(

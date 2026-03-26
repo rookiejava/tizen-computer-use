@@ -8,7 +8,7 @@ import { press, typeText } from './keyboard'
 import { screenshot } from './screenshot'
 import { Point, ProviderName, ScrollDirection } from './types'
 
-dotenv.config()
+dotenv.config({ quiet: true })
 
 const program = new Command()
 

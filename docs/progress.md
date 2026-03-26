@@ -22,6 +22,9 @@
 - [x] getDisplayInfo() — screen_info 자동 감지
 - [x] getWindowContext() — topvwins 컨텍스트 수집
 - [x] Gemini provider 추가 (gemini-2.5-flash, JSON 응답 방식)
+- [x] root 상태 캐시로 sdb root on 중복 실행 제거
+- [x] dotenv quiet 설정으로 팁 메시지 억제
+- [x] Gemini provider 초기화 시 사용 모델명 로그 출력
 
 ## 현재 진행 중
 - [ ] 실기기 연결 테스트 준비
@@ -36,6 +39,7 @@
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리
 - sdb root on 은 idempotent (중복 실행 무해)
+- root 권한 확보는 프로세스당 1회만 수행하도록 캐시
 
 ## 세션 재개 방법
 새 Codex 세션 시작 시 아래 문장을 첫 줄에 붙여넣을 것:
