@@ -45,6 +45,12 @@ Phase 1 완료 — 기본 구조 생성 및 컴파일 확인
 - 기본 AI: Anthropic SDK, claude-opus-4-5, computer_20251124 tool
 - 스크린샷: enlightenment_info -dump_screen (Phase 1)
 - enlightenment_info 실행 시 sdb root on 필요
-- 입력 inject: sdb shell input (Phase 1)
+- sdb shell input 명령어 Tizen에 없음 → winfo 사용
+- winfo = enlightenment_info 심링크
+- 입력 순서: init_device → generate → deinit_device (try/finally 필수)
+- touch: winfo -touchgen --axis=x,y
+- key: winfo -keygen --name=keyname
+- scroll: winfo -mousegen --wheel=n
+- 해상도 자동 감지: winfo -screen_info 파싱
 - provider 추상화: src/providers/ 디렉토리, AI_PROVIDER env로 선택
 - transport.ts의 execSdb()에 rootRequired 옵션으로 처리

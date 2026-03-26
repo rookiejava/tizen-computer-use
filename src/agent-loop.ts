@@ -2,11 +2,12 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { click, mouseMove, scroll } from './input'
 import { press, typeText } from './keyboard'
-import { screenshot } from './screenshot'
+import { getDisplayInfo, screenshot } from './screenshot'
 import { ProviderName, AgentOptions, Point } from './types'
 import { mapPointFromCoordMap } from './index'
 import { createProvider } from './providers'
 import { ComputerUseAction } from './providers/base'
+import { execWinfo } from './transport'
 
 function getDisplayWidth(): number {
   return Number(process.env.TIZEN_DISPLAY_WIDTH ?? '1920')
@@ -33,22 +34,59 @@ async function toBase64(filePath: string): Promise<string> {
   return buffer.toString('base64')
 }
 
+export async function getWindowContext(): Promise<string> {
+  try {
+    const output = await execWinfo('-topvwins')
+    const windows = output
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^\d+/.test(line))
+      .map(parseWindowTitle)
+      .filter((title): title is string => Boolean(title))
+
+    const foreground = windows[0] ?? 'Unknown'
+    return `Foreground: ${foreground} | Windows: ${windows.join(', ') || 'Unknown'}`
+  } catch {
+    return 'Foreground: Unknown | Windows: Unknown'
+  }
+}
+
+function parseWindowTitle(line: string): string | null {
+  const columns = line.split(/\s{2,}/).map((value) => value.trim()).filter(Boolean)
+
+  for (let i = columns.length - 1; i >= 0; i -= 1) {
+    const value = columns[i]
+
+    if (value && !/^[\d.-]+$/.test(value) && !/^(yes|no|true|false)$/i.test(value)) {
+      return value
+    }
+  }
+
+  return null
+}
+
 export async function runAgent(task: string, options?: AgentOptions): Promise<void> {
   const providerName = getProviderName(options)
   const provider = createProvider(providerName)
-  const displayWidth = getDisplayWidth()
-  const displayHeight = getDisplayHeight()
+  const detectedDisplay = await getDisplayInfo()
+  const displayWidth = detectedDisplay.width || getDisplayWidth()
+  const displayHeight = detectedDisplay.height || getDisplayHeight()
   const maxTurns = options?.maxTurns ?? 30
-  const messages: any[] = [
-    {
-      role: 'user',
-      content: `Task: ${task}`
-    }
-  ]
-
-  let currentScreenshot = await screenshot({ path: path.resolve('/tmp/tizen-agent-init.png') })
+  const messages: any[] = []
+  let currentScreenshotPath = path.resolve('/tmp/tizen-agent-init.png')
 
   for (let turn = 1; turn <= maxTurns; turn += 1) {
+    const windowContext = await getWindowContext()
+    const screenshotPath = turn === 1
+      ? currentScreenshotPath
+      : path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
+    const currentScreenshot = await screenshot({ path: screenshotPath })
+
+    messages.push({
+      role: 'user',
+      content: `현재 화면 컨텍스트:\n${windowContext}\n\n작업: ${task}`
+    })
+
     const response = await provider.sendMessage(
       messages,
       await toBase64(currentScreenshot.path),
@@ -68,7 +106,8 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
 
     for (const action of response.actions) {
       await executeAction(action, currentScreenshot.coordMap)
-      currentScreenshot = await screenshot({ path: path.resolve(`/tmp/tizen-agent-turn-${turn}.png`) })
+      currentScreenshotPath = path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
+      await screenshot({ path: currentScreenshotPath })
     }
 
     messages.push({

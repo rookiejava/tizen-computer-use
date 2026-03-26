@@ -16,14 +16,19 @@
 - [x] src/cli.ts
 - [x] 컴파일 확인 (npm run build 통과)
 - [x] 실기기 테스트 — sdb root on 필요 확인 및 transport.ts 수정
+- [x] 실기기 테스트 — sdb shell input 없음 확인
+- [x] winfo (enlightenment_info symlink) 로 input 교체
+- [x] touchgen / keygen / mousegen 동작 확인
+- [x] getDisplayInfo() — screen_info 자동 감지
+- [x] getWindowContext() — topvwins 컨텍스트 수집
 
 ## 현재 진행 중
 - [ ] 실기기 연결 테스트 준비
 
 ## 다음 할 일
-- [ ] 실기기 연결 테스트 (tizen-cu screenshot)
-- [ ] click/scroll 동작 확인
+- [ ] click/scroll/press 실기기 동작 확인
 - [ ] agent loop 엔드투엔드 테스트
+- [ ] npm link 전역 등록
 
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리

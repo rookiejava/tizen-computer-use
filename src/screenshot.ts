@@ -1,7 +1,25 @@
 import path from 'node:path'
 import sharp from 'sharp'
-import { pullFile, execSdb } from './transport'
+import { execSdb, execWinfo, pullFile } from './transport'
 import { ScreenshotOptions, ScreenshotResult } from './types'
+
+export async function getDisplayInfo(): Promise<{ width: number; height: number }> {
+  try {
+    const output = await execWinfo('-screen_info')
+    const match = output.match(/\(\s*(\d+)\s*x\s*(\d+)\s*\)/)
+
+    if (match) {
+      return {
+        width: Number(match[1]),
+        height: Number(match[2])
+      }
+    }
+  } catch {
+    // Fall through to defaults below.
+  }
+
+  return { width: 1920, height: 1080 }
+}
 
 export async function screenshot(opts: ScreenshotOptions): Promise<ScreenshotResult> {
   await execSdb('enlightenment_info -dump_screen', { rootRequired: true })

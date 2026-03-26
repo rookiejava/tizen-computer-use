@@ -1,4 +1,4 @@
-import { execSdb } from './transport'
+import { execWinfo } from './transport'
 import { PressOptions, TypeOptions } from './types'
 
 export const KEY_MAP: Record<string, string> = {
@@ -25,28 +25,43 @@ function sleep(ms: number): Promise<void> {
   })
 }
 
-export async function typeText(opts: TypeOptions): Promise<void> {
-  const words = opts.text.split(/\s+/).filter(Boolean)
+function quoteName(name: string): string {
+  return JSON.stringify(name)
+}
 
-  for (let i = 0; i < words.length; i += 1) {
-    const word = words[i].replace(/"/g, '\\"')
-    await execSdb(`input text "${word}"`)
-
-    if (opts.delayMs && i < words.length - 1) {
-      await sleep(opts.delayMs)
-    }
+export async function withKeyboardDevice(fn: () => Promise<void>): Promise<void> {
+  await execWinfo('-init_device --type=keyboard')
+  try {
+    await fn()
+  } finally {
+    await execWinfo('-deinit_device')
   }
+}
+
+export async function typeText(opts: TypeOptions): Promise<void> {
+  await withKeyboardDevice(async () => {
+    for (let i = 0; i < opts.text.length; i += 1) {
+      const char = opts.text[i]
+      await execWinfo(`-keygen --name=${quoteName(char)}`)
+
+      if (opts.delayMs && i < opts.text.length - 1) {
+        await sleep(opts.delayMs)
+      }
+    }
+  })
 }
 
 export async function press(opts: PressOptions): Promise<void> {
   const count = opts.count ?? 1
   const keycode = KEY_MAP[opts.key.toLowerCase()] ?? opts.key
 
-  for (let i = 0; i < count; i += 1) {
-    await execSdb(`input keyevent "${keycode}"`)
+  await withKeyboardDevice(async () => {
+    for (let i = 0; i < count; i += 1) {
+      await execWinfo(`-keygen --name=${quoteName(keycode)}`)
 
-    if (opts.delayMs && i < count - 1) {
-      await sleep(opts.delayMs)
+      if (opts.delayMs && i < count - 1) {
+        await sleep(opts.delayMs)
+      }
     }
-  }
+  })
 }

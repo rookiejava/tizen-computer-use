@@ -38,6 +38,19 @@ export async function execSdb(
   return run(`sdb shell ${shellCmd}`)
 }
 
+export async function execWinfo(
+  args: string,
+  opts: { rootRequired?: boolean } = {}
+): Promise<string> {
+  const rootRequired = opts.rootRequired ?? true
+
+  if (rootRequired) {
+    await ensureRoot()
+  }
+
+  return run(`sdb shell winfo ${args}`)
+}
+
 export async function pullFile(devicePath: string, localPath: string): Promise<void> {
   await run(`sdb pull ${devicePath} ${localPath}`)
 }
