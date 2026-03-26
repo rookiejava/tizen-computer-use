@@ -25,6 +25,7 @@ export async function screenshot(opts: ScreenshotOptions): Promise<ScreenshotRes
   await execSdb('enlightenment_info -dump_screen', { rootRequired: true })
 
   const outputPath = path.resolve(opts.path)
+  const maxEdge = opts.maxEdge ?? 1568
   await pullFile('/tmp/dump_screen.png', outputPath)
 
   const image = sharp(outputPath)
@@ -40,11 +41,11 @@ export async function screenshot(opts: ScreenshotOptions): Promise<ScreenshotRes
   let savedHeight = originalHeight
   const longestSide = Math.max(originalWidth, originalHeight)
 
-  if (longestSide > 1568) {
+  if (longestSide > maxEdge) {
     const resized = await image
       .resize({
-        width: originalWidth >= originalHeight ? 1568 : undefined,
-        height: originalHeight > originalWidth ? 1568 : undefined,
+        width: originalWidth >= originalHeight ? maxEdge : undefined,
+        height: originalHeight > originalWidth ? maxEdge : undefined,
         fit: 'inside',
         withoutEnlargement: true
       })

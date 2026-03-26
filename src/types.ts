@@ -47,6 +47,7 @@ export interface PressOptions {
 
 export interface ScreenshotOptions {
   path: string
+  maxEdge?: number
 }
 
 // Provider 추상화용 타입
@@ -55,4 +56,5 @@ export type ProviderName = 'anthropic' | 'openai' | 'gemini'
 export interface AgentOptions {
   maxTurns?: number
   provider?: ProviderName
+  screenshotMaxEdge?: number
 }

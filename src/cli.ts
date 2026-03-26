@@ -19,10 +19,14 @@ program
 program
   .command('screenshot')
   .option('--output <path>', 'output file path', './screenshot.png')
+  .option('--max-edge <number>', 'longest screenshot edge in pixels', '1568')
   .option('--json', 'print json output', false)
-  .action(async (options: { output: string; json: boolean }) => {
+  .action(async (options: { output: string; maxEdge: string; json: boolean }) => {
     try {
-      const result = await screenshot({ path: options.output })
+      const result = await screenshot({
+        path: options.output,
+        maxEdge: Number(options.maxEdge)
+      })
       if (options.json) {
         console.log(JSON.stringify(result, null, 2))
       } else {
@@ -104,14 +108,16 @@ program
   .argument('<task>')
   .option('--max-turns <n>', 'maximum turns', '30')
   .option('--provider <provider>', 'anthropic|openai|gemini')
+  .option('--screenshot-quality <number>', 'longest screenshot edge in pixels', '800')
   .action(async (
     task: string,
-    options: { maxTurns: string; provider?: ProviderName }
+    options: { maxTurns: string; provider?: ProviderName; screenshotQuality: string }
   ) => {
     try {
       await runAgent(task, {
         maxTurns: Number(options.maxTurns),
-        provider: options.provider
+        provider: options.provider,
+        screenshotMaxEdge: Number(options.screenshotQuality)
       })
     } catch (error) {
       handleError(error)

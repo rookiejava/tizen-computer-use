@@ -91,6 +91,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
   const displayWidth = detectedDisplay.width || getDisplayWidth()
   const displayHeight = detectedDisplay.height || getDisplayHeight()
   const maxTurns = options?.maxTurns ?? 30
+  const screenshotMaxEdge = options?.screenshotMaxEdge ?? 800
   const messages: any[] = []
   let currentScreenshotPath = path.resolve('/tmp/tizen-agent-init.png')
 
@@ -99,7 +100,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
     const screenshotPath = turn === 1
       ? currentScreenshotPath
       : path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
-    const currentScreenshot = await screenshot({ path: screenshotPath })
+    const currentScreenshot = await screenshot({ path: screenshotPath, maxEdge: screenshotMaxEdge })
 
     messages.push({
       role: 'user',
@@ -125,9 +126,9 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
     }
 
     for (const action of response.actions) {
-      await executeAction(action, currentScreenshot.coordMap)
+      await executeAction(action, currentScreenshot.coordMap, screenshotMaxEdge)
       currentScreenshotPath = path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
-      await screenshot({ path: currentScreenshotPath })
+      await screenshot({ path: currentScreenshotPath, maxEdge: screenshotMaxEdge })
     }
 
     messages.push({
@@ -137,7 +138,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
   }
 }
 
-async function executeAction(action: ComputerUseAction, coordMap: string): Promise<void> {
+async function executeAction(action: ComputerUseAction, coordMap: string, screenshotMaxEdge: number): Promise<void> {
   const actionType = normalizeActionType(action.type)
   const point = toPoint(action.coordinate)
   const mappedPoint = point ? mapPointFromCoordMap(point, coordMap) : undefined
@@ -146,7 +147,10 @@ async function executeAction(action: ComputerUseAction, coordMap: string): Promi
     case 'done':
       return
     case 'screenshot':
-      await screenshot({ path: path.resolve('/tmp/tizen-agent-action-screenshot.png') })
+      await screenshot({
+        path: path.resolve('/tmp/tizen-agent-action-screenshot.png'),
+        maxEdge: screenshotMaxEdge
+      })
       break
     case 'left_click':
       if (!mappedPoint) {

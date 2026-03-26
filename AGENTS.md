@@ -57,3 +57,6 @@ Phase 1 완료 — Phase 2 (Aurum gRPC) 준비 중
 - 멀티턴: 매 턴 새 요청 (히스토리 없이 task 재전달)
 - provider 추상화: src/providers/ 디렉토리, AI_PROVIDER env로 선택
 - transport.ts의 execSdb()에 rootRequired 옵션으로 처리
+- agent 모드 기본 스크린샷 해상도: 800px (토큰 절약)
+- screenshot 명령어 기본 해상도: 1568px
+- --screenshot-quality 옵션으로 조절 가능

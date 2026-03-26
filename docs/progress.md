@@ -29,14 +29,14 @@
 - [x] npm link 전역 등록 완료
 - [x] Phase 1 최종 완료
 - [x] Gemini 액션 타입 정규화 추가 (click/move/type/key 별칭 처리)
+- [x] 스크린샷 해상도 조절 옵션 추가 (agent 기본값 800px)
 
 ## 현재 진행 중
 Phase 1 완료. Phase 2 준비 중.
 
 ## 다음 할 일
-- [ ] Phase 2 시작 — Aurum gRPC 환경 조사
-- [ ] winfo -topvwins 파싱 개선 (포그라운드 앱 이름 정확도)
-- [ ] agent loop 다중 턴 테스트 (실제 앱 조작)
+- [ ] Gemini 턴당 액션 1개 강제 수정
+- [ ] agent loop 엔드투엔드 재테스트
 
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리
