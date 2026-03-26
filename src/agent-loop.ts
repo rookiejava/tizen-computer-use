@@ -34,6 +34,25 @@ async function toBase64(filePath: string): Promise<string> {
   return buffer.toString('base64')
 }
 
+function normalizeActionType(type: string): string {
+  switch (type) {
+    case 'click':
+    case 'left_click':
+      return 'left_click'
+    case 'move':
+    case 'mouse_move':
+      return 'mouse_move'
+    case 'input_text':
+    case 'type':
+      return 'type'
+    case 'keypress':
+    case 'key':
+      return 'key'
+    default:
+      return type
+  }
+}
+
 export async function getWindowContext(): Promise<string> {
   try {
     const output = await execWinfo('-topvwins')
@@ -119,10 +138,13 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
 }
 
 async function executeAction(action: ComputerUseAction, coordMap: string): Promise<void> {
+  const actionType = normalizeActionType(action.type)
   const point = toPoint(action.coordinate)
   const mappedPoint = point ? mapPointFromCoordMap(point, coordMap) : undefined
 
-  switch (action.type) {
+  switch (actionType) {
+    case 'done':
+      return
     case 'screenshot':
       await screenshot({ path: path.resolve('/tmp/tizen-agent-action-screenshot.png') })
       break

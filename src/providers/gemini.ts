@@ -76,12 +76,12 @@ function buildSystemPrompt(displayWidth: number, displayHeight: number): string 
 You will receive a screenshot of the current screen and a task to perform.
 Respond with a JSON array of actions to execute. Each action must follow one of these formats:
 
-{ "type": "click", "coordinate": [x, y] }
+{ "type": "left_click", "coordinate": [x, y] }
 { "type": "double_click", "coordinate": [x, y] }
 { "type": "right_click", "coordinate": [x, y] }
 { "type": "mouse_move", "coordinate": [x, y] }
 { "type": "scroll", "coordinate": [x, y], "scroll_direction": "up"|"down"|"left"|"right", "scroll_amount": n }
-{ "type": "key", "text": "keyname" }
+{ "type": "key", "key": "keyname" }
 { "type": "type", "text": "text to type" }
 { "type": "screenshot" }
 { "type": "done", "message": "completion message" }
