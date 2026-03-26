@@ -15,6 +15,7 @@
 - [x] src/agent-loop.ts
 - [x] src/cli.ts
 - [x] 컴파일 확인 (npm run build 통과)
+- [x] 실기기 테스트 — sdb root on 필요 확인 및 transport.ts 수정
 
 ## 현재 진행 중
 - [ ] 실기기 연결 테스트 준비
@@ -25,7 +26,8 @@
 - [ ] agent loop 엔드투엔드 테스트
 
 ## 이슈 및 메모
-(없음)
+- enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리
+- sdb root on 은 idempotent (중복 실행 무해)
 
 ## 세션 재개 방법
 새 Codex 세션 시작 시 아래 문장을 첫 줄에 붙여넣을 것:

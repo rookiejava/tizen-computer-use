@@ -16,7 +16,25 @@ async function run(command: string): Promise<string> {
   }
 }
 
-export async function execSdb(shellCmd: string): Promise<string> {
+export async function ensureRoot(): Promise<void> {
+  try {
+    await run('sdb root on')
+    console.log('[transport] sdb root on succeeded')
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.error(`[transport] sdb root on failed: ${message}`)
+    throw error
+  }
+}
+
+export async function execSdb(
+  shellCmd: string,
+  opts: { rootRequired?: boolean } = {}
+): Promise<string> {
+  if (opts.rootRequired) {
+    await ensureRoot()
+  }
+
   return run(`sdb shell ${shellCmd}`)
 }
 

@@ -4,7 +4,7 @@ import { pullFile, execSdb } from './transport'
 import { ScreenshotOptions, ScreenshotResult } from './types'
 
 export async function screenshot(opts: ScreenshotOptions): Promise<ScreenshotResult> {
-  await execSdb('enlightenment_info -dump_screen')
+  await execSdb('enlightenment_info -dump_screen', { rootRequired: true })
 
   const outputPath = path.resolve(opts.path)
   await pullFile('/tmp/dump_screen.png', outputPath)
