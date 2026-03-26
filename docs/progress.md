@@ -25,16 +25,17 @@
 - [x] root 상태 캐시로 sdb root on 중복 실행 제거
 - [x] dotenv quiet 설정으로 팁 메시지 억제
 - [x] Gemini provider 초기화 시 사용 모델명 로그 출력
+- [x] Gemini agent loop 엔드투엔드 테스트 완료
+- [x] npm link 전역 등록 완료
+- [x] Phase 1 최종 완료
 
 ## 현재 진행 중
-- [ ] 실기기 연결 테스트 준비
+Phase 1 완료. Phase 2 준비 중.
 
 ## 다음 할 일
-- [ ] click/scroll/press 실기기 동작 확인
-- [ ] agent loop 엔드투엔드 테스트
-- [ ] Gemini agent loop 엔드투엔드 테스트
-- [ ] npm link 전역 등록
-- [ ] Phase 1 최종 마무리 커밋
+- [ ] Phase 2 시작 — Aurum gRPC 환경 조사
+- [ ] winfo -topvwins 파싱 개선 (포그라운드 앱 이름 정확도)
+- [ ] agent loop 다중 턴 테스트 (실제 앱 조작)
 
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리

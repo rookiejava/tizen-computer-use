@@ -37,7 +37,7 @@ usecomputer(github.com/remorses/usecomputer) 인터페이스 호환.
 - 완료 기준: SDB 없이 기기 단독 실행 가능
 
 ## 현재 진행 단계
-Phase 1 완료 — 기본 구조 생성 및 컴파일 확인
+Phase 1 완료 — Phase 2 (Aurum gRPC) 준비 중
 
 ## 주요 기술 결정 기록
 - 언어: TypeScript (Node.js)
