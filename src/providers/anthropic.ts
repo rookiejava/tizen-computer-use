@@ -27,7 +27,8 @@ export class AnthropicProvider implements AIProvider {
     messages: any[],
     screenshotBase64: string,
     displayWidth: number,
-    displayHeight: number
+    displayHeight: number,
+    _task: string
   ): Promise<ProviderResponse> {
     const response = await this.client.beta.messages.create({
       model: 'claude-opus-4-5',

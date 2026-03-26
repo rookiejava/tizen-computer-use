@@ -103,7 +103,7 @@ program
   .command('agent')
   .argument('<task>')
   .option('--max-turns <n>', 'maximum turns', '30')
-  .option('--provider <provider>', 'anthropic|openai')
+  .option('--provider <provider>', 'anthropic|openai|gemini')
   .action(async (
     task: string,
     options: { maxTurns: string; provider?: ProviderName }

@@ -19,6 +19,7 @@ export interface AIProvider {
     messages: any[],
     screenshotBase64: string,
     displayWidth: number,
-    displayHeight: number
+    displayHeight: number,
+    task: string
   ): Promise<ProviderResponse>
 }

@@ -21,6 +21,7 @@
 - [x] touchgen / keygen / mousegen 동작 확인
 - [x] getDisplayInfo() — screen_info 자동 감지
 - [x] getWindowContext() — topvwins 컨텍스트 수집
+- [x] Gemini provider 추가 (gemini-2.5-flash, JSON 응답 방식)
 
 ## 현재 진행 중
 - [ ] 실기기 연결 테스트 준비
@@ -28,7 +29,9 @@
 ## 다음 할 일
 - [ ] click/scroll/press 실기기 동작 확인
 - [ ] agent loop 엔드투엔드 테스트
+- [ ] Gemini agent loop 엔드투엔드 테스트
 - [ ] npm link 전역 등록
+- [ ] Phase 1 최종 마무리 커밋
 
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리

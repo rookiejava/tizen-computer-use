@@ -91,7 +91,8 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
       messages,
       await toBase64(currentScreenshot.path),
       displayWidth,
-      displayHeight
+      displayHeight,
+      task
     )
 
     if (response.text) {

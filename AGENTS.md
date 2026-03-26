@@ -52,5 +52,8 @@ Phase 1 완료 — 기본 구조 생성 및 컴파일 확인
 - key: winfo -keygen --name=keyname
 - scroll: winfo -mousegen --wheel=n
 - 해상도 자동 감지: winfo -screen_info 파싱
+- Gemini provider 추가 (gemini-2.5-flash)
+- Gemini는 공식 computer use 미지원 → 스크린샷 + JSON 응답 방식
+- 멀티턴: 매 턴 새 요청 (히스토리 없이 task 재전달)
 - provider 추상화: src/providers/ 디렉토리, AI_PROVIDER env로 선택
 - transport.ts의 execSdb()에 rootRequired 옵션으로 처리

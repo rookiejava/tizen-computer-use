@@ -50,7 +50,7 @@ export interface ScreenshotOptions {
 }
 
 // Provider 추상화용 타입
-export type ProviderName = 'anthropic' | 'openai'
+export type ProviderName = 'anthropic' | 'openai' | 'gemini'
 
 export interface AgentOptions {
   maxTurns?: number

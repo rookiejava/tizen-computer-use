@@ -34,7 +34,8 @@ export class OpenAIProvider implements AIProvider {
     messages: any[],
     screenshotBase64: string,
     displayWidth: number,
-    displayHeight: number
+    displayHeight: number,
+    _task: string
   ): Promise<ProviderResponse> {
     const response = await this.client.responses.create({
       model: 'computer-use-preview',
