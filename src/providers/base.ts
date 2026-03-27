@@ -1,5 +1,6 @@
 export interface ComputerUseAction {
   type: string
+  toolUseId?: string
   coordinate?: number[]
   text?: string
   key?: string
@@ -9,6 +10,7 @@ export interface ComputerUseAction {
 
 export interface ProviderResponse {
   actions: ComputerUseAction[]
+  assistantMessage?: any
   text: string
   stopReason: 'end_turn' | 'tool_use' | 'other'
 }

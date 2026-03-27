@@ -87,6 +87,7 @@ function parseWindowTitle(line: string): string | null {
 export async function runAgent(task: string, options?: AgentOptions): Promise<void> {
   const providerName = getProviderName(options)
   const provider = createProvider(providerName)
+  const isAnthropic = provider.name === 'anthropic'
   const detectedDisplay = await getDisplayInfo()
   const displayWidth = detectedDisplay.width || getDisplayWidth()
   const displayHeight = detectedDisplay.height || getDisplayHeight()
@@ -101,15 +102,38 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
       ? currentScreenshotPath
       : path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
     const currentScreenshot = await screenshot({ path: screenshotPath, maxEdge: screenshotMaxEdge })
+    const screenshotBase64 = await toBase64(currentScreenshot.path)
 
-    messages.push({
-      role: 'user',
-      content: `현재 화면 컨텍스트:\n${windowContext}\n\n작업: ${task}`
-    })
+    if (isAnthropic) {
+      if (turn === 1) {
+        messages.push({
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: {
+                type: 'base64',
+                media_type: 'image/png',
+                data: screenshotBase64
+              }
+            },
+            {
+              type: 'text',
+              text: `Window context: ${windowContext}\nTask: ${task}`
+            }
+          ]
+        })
+      }
+    } else {
+      messages.push({
+        role: 'user',
+        content: `현재 화면 컨텍스트:\n${windowContext}\n\n작업: ${task}`
+      })
+    }
 
     const response = await provider.sendMessage(
       messages,
-      await toBase64(currentScreenshot.path),
+      screenshotBase64,
       displayWidth,
       displayHeight,
       task
@@ -121,6 +145,10 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
 
     console.log(`[turn ${turn}] provider=${provider.name} actions=${response.actions.map((action) => action.type).join(', ') || 'none'}`)
 
+    if (isAnthropic && response.assistantMessage) {
+      messages.push(response.assistantMessage)
+    }
+
     if (response.stopReason === 'end_turn') {
       break
     }
@@ -128,13 +156,37 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
     for (const action of response.actions) {
       await executeAction(action, currentScreenshot.coordMap, screenshotMaxEdge)
       currentScreenshotPath = path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
-      await screenshot({ path: currentScreenshotPath, maxEdge: screenshotMaxEdge })
+      const actionScreenshot = await screenshot({ path: currentScreenshotPath, maxEdge: screenshotMaxEdge })
+
+      if (isAnthropic && action.toolUseId) {
+        messages.push({
+          role: 'user',
+          content: [
+            {
+              type: 'tool_result',
+              tool_use_id: action.toolUseId,
+              content: [
+                {
+                  type: 'image',
+                  source: {
+                    type: 'base64',
+                    media_type: 'image/png',
+                    data: await toBase64(actionScreenshot.path)
+                  }
+                }
+              ]
+            }
+          ]
+        })
+      }
     }
 
-    messages.push({
-      role: 'assistant',
-      content: response.text || response.actions.map((action) => action.type).join(', ')
-    })
+    if (!isAnthropic) {
+      messages.push({
+        role: 'assistant',
+        content: response.text || response.actions.map((action) => action.type).join(', ')
+      })
+    }
   }
 }
 
