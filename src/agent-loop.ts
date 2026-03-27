@@ -53,6 +53,22 @@ function normalizeActionType(type: string): string {
   }
 }
 
+function removeImagesFromHistory(messages: any[]): void {
+  for (const msg of messages) {
+    if (!Array.isArray(msg.content)) {
+      continue
+    }
+
+    msg.content = msg.content.filter((block: any) => block.type !== 'image')
+
+    for (const block of msg.content) {
+      if (block.type === 'tool_result' && Array.isArray(block.content)) {
+        block.content = block.content.filter((contentBlock: any) => contentBlock.type !== 'image')
+      }
+    }
+  }
+}
+
 export async function getWindowContext(): Promise<string> {
   try {
     const output = await execWinfo('-topvwins')
@@ -159,6 +175,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
       const actionScreenshot = await screenshot({ path: currentScreenshotPath, maxEdge: screenshotMaxEdge })
 
       if (isAnthropic && action.toolUseId) {
+        removeImagesFromHistory(messages)
         messages.push({
           role: 'user',
           content: [
