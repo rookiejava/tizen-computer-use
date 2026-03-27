@@ -60,3 +60,5 @@ Phase 1 완료 — Phase 2 (Aurum gRPC) 준비 중
 - agent 모드 기본 스크린샷 해상도: 800px (토큰 절약)
 - screenshot 명령어 기본 해상도: 1568px
 - --screenshot-quality 옵션으로 조절 가능
+- Anthropic 기본 모델: claude-haiku-3-5 (비용 절약)
+- ANTHROPIC_MODEL env로 오버라이드 가능
