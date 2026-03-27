@@ -39,6 +39,7 @@
 - [x] 로그 상세화
 - [x] getWindowContext() 정확도 개선
 - [x] dump_screen stale 파일 문제 수정 (/tmp/dump_screen.png 선삭제)
+- [x] Anthropic key payload 호환 처리 (input.text 및 반복 키 문자열 지원)
 
 ## 현재 진행 중
 Phase 1 완료. Phase 2 준비 중.

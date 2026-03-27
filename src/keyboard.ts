@@ -29,6 +29,34 @@ function quoteName(name: string): string {
   return JSON.stringify(name)
 }
 
+function normalizePressInput(opts: PressOptions): { key: string; count: number } {
+  const trimmedKey = opts.key.trim()
+  const explicitCount = opts.count ?? 1
+
+  if (!trimmedKey) {
+    return { key: '', count: explicitCount }
+  }
+
+  const tokens = trimmedKey.split(/\s+/).filter(Boolean)
+
+  if (tokens.length > 1) {
+    const firstToken = tokens[0].toLowerCase()
+    const isRepeatedSingleKey = tokens.every((token) => token.toLowerCase() === firstToken)
+
+    if (isRepeatedSingleKey) {
+      return {
+        key: tokens[0],
+        count: tokens.length
+      }
+    }
+  }
+
+  return {
+    key: trimmedKey,
+    count: explicitCount
+  }
+}
+
 export async function withKeyboardDevice(fn: () => Promise<void>): Promise<void> {
   await execWinfo('-init_device --type=keyboard')
   try {
@@ -52,8 +80,9 @@ export async function typeText(opts: TypeOptions): Promise<void> {
 }
 
 export async function press(opts: PressOptions): Promise<void> {
-  const count = opts.count ?? 1
-  const keycode = KEY_MAP[opts.key.toLowerCase()] ?? opts.key
+  const normalized = normalizePressInput(opts)
+  const count = normalized.count
+  const keycode = KEY_MAP[normalized.key.toLowerCase()] ?? normalized.key
 
   await withKeyboardDevice(async () => {
     for (let i = 0; i < count; i += 1) {

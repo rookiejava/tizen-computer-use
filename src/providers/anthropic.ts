@@ -59,6 +59,9 @@ export class AnthropicProvider implements AIProvider {
       }
 
       if (block.type === 'tool_use' && block.name === 'computer') {
+        if (block.input?.action === 'key') {
+          console.warn(`[anthropic] key tool_use payload: ${JSON.stringify(block.input)}`)
+        }
         actions.push(this.mapToolUse(block.input ?? {}, block.id))
       }
     }
@@ -83,13 +86,18 @@ export class AnthropicProvider implements AIProvider {
     const coordinate = Array.isArray(input.coordinate)
       ? input.coordinate.filter((value): value is number => typeof value === 'number')
       : undefined
+    const key = typeof input.key === 'string'
+      ? input.key
+      : action === 'key' && typeof input.text === 'string'
+        ? input.text
+        : undefined
 
     return {
       type: action,
       toolUseId,
       coordinate,
       text: typeof input.text === 'string' ? input.text : undefined,
-      key: typeof input.key === 'string' ? input.key : undefined,
+      key,
       scroll_direction: typeof input.scroll_direction === 'string' ? input.scroll_direction : undefined,
       scroll_amount: typeof input.scroll_amount === 'number' ? input.scroll_amount : undefined
     }
