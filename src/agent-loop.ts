@@ -38,13 +38,13 @@ function getActionDelay(actionType: string): number {
     case 'left_click':
     case 'right_click':
     case 'double_click':
-      return 1500
+      return 800
     case 'key':
-      return 300
+      return 120
     case 'screenshot':
       return 0
     default:
-      return 500
+      return 250
   }
 }
 

@@ -40,6 +40,8 @@
 - [x] getWindowContext() 정확도 개선
 - [x] dump_screen stale 파일 문제 수정 (/tmp/dump_screen.png 선삭제)
 - [x] Anthropic key payload 호환 처리 (input.text 및 반복 키 문자열 지원)
+- [x] 액션 대기 시간 재조정 (click 800ms, key 120ms)
+- [x] Anthropic computer-use 버전 모델명 기반 자동 선택
 
 ## 현재 진행 중
 Phase 1 완료. Phase 2 준비 중.

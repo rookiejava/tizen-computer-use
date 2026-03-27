@@ -32,14 +32,15 @@ export class AnthropicProvider implements AIProvider {
     _task: string
   ): Promise<ProviderResponse> {
     const model = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-4-5-20251001'
+    const computerUse = getComputerUseVersion(model)
     const response = await this.client.beta.messages.create({
       model,
       max_tokens: 1024,
       system: 'You are controlling a Tizen TV/IoT device. Be concise. Do not describe the screen unless explicitly asked. Execute actions silently and efficiently. If you have already clicked a button and the screen has changed, do not click the same button again. If an app appears to be launching or has launched, proceed to the next step. If you see the same screen after an action, try a different approach instead of repeating.',
-      betas: ['computer-use-2025-01-24'],
+      betas: [computerUse.beta],
       tools: [
         {
-          type: 'computer_20250124',
+          type: computerUse.toolType,
           name: 'computer',
           display_width_px: displayWidth,
           display_height_px: displayHeight,
@@ -101,5 +102,25 @@ export class AnthropicProvider implements AIProvider {
       scroll_direction: typeof input.scroll_direction === 'string' ? input.scroll_direction : undefined,
       scroll_amount: typeof input.scroll_amount === 'number' ? input.scroll_amount : undefined
     }
+  }
+}
+
+function getComputerUseVersion(model: string): { beta: string; toolType: 'computer_20250124' | 'computer_20251124' } {
+  const normalized = model.toLowerCase()
+
+  if (
+    normalized.includes('claude-opus-4-6')
+    || normalized.includes('claude-sonnet-4-6')
+    || normalized.includes('claude-opus-4-5')
+  ) {
+    return {
+      beta: 'computer-use-2025-11-24',
+      toolType: 'computer_20251124'
+    }
+  }
+
+  return {
+    beta: 'computer-use-2025-01-24',
+    toolType: 'computer_20250124'
   }
 }
