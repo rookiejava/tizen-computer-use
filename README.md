@@ -102,6 +102,8 @@ The project is intentionally split along two boundaries:
 - Transport layer: the internal control mechanism should be replaceable by phase
 - Provider layer: AI backends should remain interchangeable
 
+For a dedicated architecture overview, see [docs/architecture.md](./docs/architecture.md).
+
 ### Phase 1
 
 - Screenshot transport: `enlightenment_info -dump_screen` -> `sdb pull`
