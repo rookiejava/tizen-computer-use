@@ -30,15 +30,15 @@ export class AnthropicProvider implements AIProvider {
     displayHeight: number,
     _task: string
   ): Promise<ProviderResponse> {
-    const model = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-3-5'
+    const model = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-4-5-20251001'
     const response = await this.client.beta.messages.create({
       model,
       max_tokens: 1024,
       system: 'You are controlling a Tizen TV/IoT device. Be concise. Do not describe the screen unless explicitly asked. Execute actions silently and efficiently.',
-      betas: ['computer-use-2025-11-24'],
+      betas: ['computer-use-2025-01-24'],
       tools: [
         {
-          type: 'computer_20251124',
+          type: 'computer_20250124',
           name: 'computer',
           display_width_px: displayWidth,
           display_height_px: displayHeight,
