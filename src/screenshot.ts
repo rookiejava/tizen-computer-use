@@ -113,6 +113,7 @@ function isFullscreenWindow(line: string): boolean {
 }
 
 export async function screenshot(opts: ScreenshotOptions): Promise<ScreenshotResult> {
+  await execSdb('rm -f /tmp/dump_screen.png', { rootRequired: true })
   await execSdb('enlightenment_info -dump_screen', { rootRequired: true })
 
   const outputPath = path.resolve(opts.path)
