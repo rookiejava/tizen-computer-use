@@ -30,6 +30,7 @@
 - [x] Phase 1 최종 완료
 - [x] Gemini 액션 타입 정규화 추가 (click/move/type/key 별칭 처리)
 - [x] 스크린샷 해상도 조절 옵션 추가 (agent 기본값 800px)
+- [x] Anthropic 시스템 프롬프트 추가 (출력 토큰 절약)
 
 ## 현재 진행 중
 Phase 1 완료. Phase 2 준비 중.

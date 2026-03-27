@@ -33,6 +33,7 @@ export class AnthropicProvider implements AIProvider {
     const response = await this.client.beta.messages.create({
       model: 'claude-opus-4-5',
       max_tokens: 1024,
+      system: 'You are controlling a Tizen TV/IoT device. Be concise. Do not describe the screen unless explicitly asked. Execute actions silently and efficiently.',
       betas: ['computer-use-2025-11-24'],
       tools: [
         {
