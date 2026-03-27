@@ -2,12 +2,11 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { click, mouseMove, scroll } from './input'
 import { press, typeText } from './keyboard'
-import { getDisplayInfo, screenshot } from './screenshot'
+import { getDisplayInfo, getWindowContext, screenshot } from './screenshot'
 import { ProviderName, AgentOptions, Point } from './types'
 import { mapPointFromCoordMap } from './index'
 import { createProvider } from './providers'
 import { ComputerUseAction } from './providers/base'
-import { execWinfo } from './transport'
 
 function getDisplayWidth(): number {
   return Number(process.env.TIZEN_DISPLAY_WIDTH ?? '1920')
@@ -34,6 +33,25 @@ async function toBase64(filePath: string): Promise<string> {
   return buffer.toString('base64')
 }
 
+function getActionDelay(actionType: string): number {
+  switch (actionType) {
+    case 'left_click':
+    case 'right_click':
+    case 'double_click':
+      return 1500
+    case 'key':
+      return 300
+    case 'screenshot':
+      return 0
+    default:
+      return 500
+  }
+}
+
+async function delay(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 function normalizeActionType(type: string): string {
   switch (type) {
     case 'click':
@@ -53,6 +71,45 @@ function normalizeActionType(type: string): string {
   }
 }
 
+function formatWindowContext(context: { foreground: string; fullscreenApp: boolean; windows: string[] }): string {
+  const otherWindows = context.windows.join(', ') || 'none'
+  return `Current foreground app: ${context.foreground}\nFullscreen: ${context.fullscreenApp}\nOther windows: ${otherWindows}`
+}
+
+function formatActionLog(turn: number, providerName: string, action: ComputerUseAction): string {
+  const actionType = normalizeActionType(action.type)
+
+  switch (actionType) {
+    case 'left_click':
+    case 'right_click':
+    case 'double_click':
+      return `[turn ${turn}] provider=${providerName} action=${actionType} coordinate=${JSON.stringify(action.coordinate ?? [])}`
+    case 'key':
+      return `[turn ${turn}] provider=${providerName} action=key text=${action.key ?? ''}`
+    case 'scroll':
+      return `[turn ${turn}] provider=${providerName} action=scroll direction=${action.scroll_direction ?? 'down'} amount=${action.scroll_amount ?? 1}`
+    case 'screenshot':
+      return `[turn ${turn}] provider=${providerName} action=screenshot`
+    default:
+      return `[turn ${turn}] provider=${providerName} action=${actionType}`
+  }
+}
+
+type ActionSignature = {
+  type: string
+  coordinate?: string
+}
+
+function isRepeatableClickAction(actionType: string): boolean {
+  return actionType === 'left_click' || actionType === 'right_click' || actionType === 'double_click'
+}
+
+function isInfiniteActionLoop(lastActions: ActionSignature[]): boolean {
+  return lastActions.length === 3 && lastActions.every((action) =>
+    action.type === lastActions[0].type && action.coordinate === lastActions[0].coordinate
+  )
+}
+
 function removeImagesFromHistory(messages: any[]): void {
   for (const msg of messages) {
     if (!Array.isArray(msg.content)) {
@@ -69,37 +126,6 @@ function removeImagesFromHistory(messages: any[]): void {
   }
 }
 
-export async function getWindowContext(): Promise<string> {
-  try {
-    const output = await execWinfo('-topvwins')
-    const windows = output
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => /^\d+/.test(line))
-      .map(parseWindowTitle)
-      .filter((title): title is string => Boolean(title))
-
-    const foreground = windows[0] ?? 'Unknown'
-    return `Foreground: ${foreground} | Windows: ${windows.join(', ') || 'Unknown'}`
-  } catch {
-    return 'Foreground: Unknown | Windows: Unknown'
-  }
-}
-
-function parseWindowTitle(line: string): string | null {
-  const columns = line.split(/\s{2,}/).map((value) => value.trim()).filter(Boolean)
-
-  for (let i = columns.length - 1; i >= 0; i -= 1) {
-    const value = columns[i]
-
-    if (value && !/^[\d.-]+$/.test(value) && !/^(yes|no|true|false)$/i.test(value)) {
-      return value
-    }
-  }
-
-  return null
-}
-
 export async function runAgent(task: string, options?: AgentOptions): Promise<void> {
   const providerName = getProviderName(options)
   const provider = createProvider(providerName)
@@ -110,10 +136,12 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
   const maxTurns = options?.maxTurns ?? 30
   const screenshotMaxEdge = options?.screenshotMaxEdge ?? 800
   const messages: any[] = []
+  const lastActions: ActionSignature[] = []
   let currentScreenshotPath = path.resolve('/tmp/tizen-agent-init.png')
 
   for (let turn = 1; turn <= maxTurns; turn += 1) {
     const windowContext = await getWindowContext()
+    const contextText = formatWindowContext(windowContext)
     const screenshotPath = turn === 1
       ? currentScreenshotPath
       : path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
@@ -135,7 +163,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
             },
             {
               type: 'text',
-              text: `Window context: ${windowContext}\nTask: ${task}`
+              text: `${contextText}\nTask: ${task}`
             }
           ]
         })
@@ -143,7 +171,7 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
     } else {
       messages.push({
         role: 'user',
-        content: `현재 화면 컨텍스트:\n${windowContext}\n\n작업: ${task}`
+        content: `현재 화면 컨텍스트:\n${contextText}\n\n작업: ${task}`
       })
     }
 
@@ -159,8 +187,6 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
       console.log(response.text)
     }
 
-    console.log(`[turn ${turn}] provider=${provider.name} actions=${response.actions.map((action) => action.type).join(', ') || 'none'}`)
-
     if (isAnthropic && response.assistantMessage) {
       messages.push(response.assistantMessage)
     }
@@ -170,7 +196,29 @@ export async function runAgent(task: string, options?: AgentOptions): Promise<vo
     }
 
     for (const action of response.actions) {
+      const actionType = normalizeActionType(action.type)
+      console.log(formatActionLog(turn, provider.name, action))
       await executeAction(action, currentScreenshot.coordMap, screenshotMaxEdge)
+      await delay(getActionDelay(actionType))
+
+      if (isRepeatableClickAction(actionType)) {
+        lastActions.push({
+          type: actionType,
+          coordinate: JSON.stringify(action.coordinate ?? [])
+        })
+
+        if (lastActions.length > 3) {
+          lastActions.shift()
+        }
+
+        if (isInfiniteActionLoop(lastActions)) {
+          console.warn('[agent] 무한 루프 감지 — 같은 액션 3회 반복, 중단합니다')
+          return
+        }
+      } else {
+        lastActions.length = 0
+      }
+
       currentScreenshotPath = path.resolve(`/tmp/tizen-agent-turn-${turn}.png`)
       const actionScreenshot = await screenshot({ path: currentScreenshotPath, maxEdge: screenshotMaxEdge })
 

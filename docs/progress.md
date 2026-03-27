@@ -33,14 +33,19 @@
 - [x] Anthropic 시스템 프롬프트 추가 (출력 토큰 절약)
 - [x] Anthropic tool_use/tool_result 히스토리 누적 구조 수정
 - [x] 이미지 히스토리 최신 1장 유지 — removeImagesFromHistory() 추가
+- [x] 액션 후 대기 시간 추가 (click 1500ms, key 300ms)
+- [x] 무한 루프 감지 (같은 액션 3회 반복 시 중단)
+- [x] 시스템 프롬프트 강화
+- [x] 로그 상세화
+- [x] getWindowContext() 정확도 개선
 
 ## 현재 진행 중
 Phase 1 완료. Phase 2 준비 중.
 
 ## 다음 할 일
-- [ ] Cafe Finder 풀 시나리오 테스트
-- [ ] 무한 루프 감지 로직 추가
-- [ ] 앱 전환 후 대기 시간 추가
+- [ ] Cafe Finder 풀 시나리오 재테스트
+- [ ] 비용 측정 (개선 후)
+- [ ] Phase 1 최종 완료 확인
 
 ## 이슈 및 메모
 - enlightenment_info는 root 권한 필요 → execSdb rootRequired: true 로 처리

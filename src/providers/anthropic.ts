@@ -35,7 +35,7 @@ export class AnthropicProvider implements AIProvider {
     const response = await this.client.beta.messages.create({
       model,
       max_tokens: 1024,
-      system: 'You are controlling a Tizen TV/IoT device. Be concise. Do not describe the screen unless explicitly asked. Execute actions silently and efficiently.',
+      system: 'You are controlling a Tizen TV/IoT device. Be concise. Do not describe the screen unless explicitly asked. Execute actions silently and efficiently. If you have already clicked a button and the screen has changed, do not click the same button again. If an app appears to be launching or has launched, proceed to the next step. If you see the same screen after an action, try a different approach instead of repeating.',
       betas: ['computer-use-2025-01-24'],
       tools: [
         {

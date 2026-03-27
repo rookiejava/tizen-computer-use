@@ -22,6 +22,12 @@ export interface ScreenshotResult {
   height: number
 }
 
+export interface WindowContext {
+  foreground: string
+  windows: string[]
+  fullscreenApp: boolean
+}
+
 export interface ClickOptions {
   point: Point
   button?: Button

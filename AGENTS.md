@@ -62,3 +62,6 @@ Phase 1 완료 — Phase 2 (Aurum gRPC) 준비 중
 - --screenshot-quality 옵션으로 조절 가능
 - Anthropic 기본 모델: claude-haiku-3-5 (비용 절약)
 - ANTHROPIC_MODEL env로 오버라이드 가능
+- getWindowContext(): topvwins 파싱으로 포그라운드 앱 감지
+- /usr/apps/<패키지명>/bin/<앱명>.dll 패턴으로 앱 이름 추출
+- fullscreen 여부로 앱 전환 감지
