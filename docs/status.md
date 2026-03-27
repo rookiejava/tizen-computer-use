@@ -19,6 +19,7 @@ The project can already capture screenshots, inject input, and run an agent loop
 - Anthropic tool-use / tool-result history accumulation
 - Compatibility handling for Anthropic repeated key payloads
 - Protection against stale `/tmp/dump_screen.png` reuse
+- Multi-device SDB selection through `--device` or `TIZEN_DEVICE_SERIAL`
 
 ## Current Priorities
 

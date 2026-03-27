@@ -7,6 +7,7 @@ import { ProviderName, AgentOptions, Point } from './types'
 import { mapPointFromCoordMap } from './index'
 import { createProvider } from './providers'
 import { ComputerUseAction } from './providers/base'
+import { setDeviceSerial } from './transport'
 
 function getDisplayWidth(): number {
   return Number(process.env.TIZEN_DISPLAY_WIDTH ?? '1920')
@@ -127,6 +128,7 @@ function removeImagesFromHistory(messages: any[]): void {
 }
 
 export async function runAgent(task: string, options?: AgentOptions): Promise<void> {
+  setDeviceSerial(options?.deviceSerial)
   const providerName = getProviderName(options)
   const provider = createProvider(providerName)
   const isAnthropic = provider.name === 'anthropic'

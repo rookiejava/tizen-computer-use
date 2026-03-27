@@ -6,6 +6,7 @@ import { runAgent } from './agent-loop'
 import { click, scroll } from './input'
 import { press, typeText } from './keyboard'
 import { screenshot } from './screenshot'
+import { setDeviceSerial } from './transport'
 import { Point, ProviderName, ScrollDirection } from './types'
 
 dotenv.config({ quiet: true })
@@ -16,13 +17,18 @@ program
   .name('tizen-cu')
   .description('Tizen computer use CLI')
 
-program
-  .command('screenshot')
+function applyDeviceOption(command: Command): Command {
+  return command.option('--device <serial>', 'target SDB device serial')
+}
+
+applyDeviceOption(program
+  .command('screenshot'))
   .option('--output <path>', 'output file path', './screenshot.png')
   .option('--max-edge <number>', 'longest screenshot edge in pixels', '1568')
   .option('--json', 'print json output', false)
-  .action(async (options: { output: string; maxEdge: string; json: boolean }) => {
+  .action(async (options: { output: string; maxEdge: string; json: boolean; device?: string }) => {
     try {
+      setDeviceSerial(options.device)
       const result = await screenshot({
         path: options.output,
         maxEdge: Number(options.maxEdge)
@@ -37,14 +43,15 @@ program
     }
   })
 
-program
-  .command('click')
+applyDeviceOption(program
+  .command('click'))
   .argument('<x>')
   .argument('<y>')
   .option('--button <button>', 'left|right|middle', 'left')
   .option('--count <n>', 'repeat count', '1')
-  .action(async (x: string, y: string, options: { button: 'left' | 'right' | 'middle'; count: string }) => {
+  .action(async (x: string, y: string, options: { button: 'left' | 'right' | 'middle'; count: string; device?: string }) => {
     try {
+      setDeviceSerial(options.device)
       await click({
         point: { x: Number(x), y: Number(y) },
         button: options.button,
@@ -55,40 +62,43 @@ program
     }
   })
 
-program
-  .command('type')
+applyDeviceOption(program
+  .command('type'))
   .argument('<text>')
-  .action(async (text: string) => {
+  .action(async (text: string, options: { device?: string }) => {
     try {
+      setDeviceSerial(options.device)
       await typeText({ text })
     } catch (error) {
       handleError(error)
     }
   })
 
-program
-  .command('press')
+applyDeviceOption(program
+  .command('press'))
   .argument('<key>')
   .option('--count <n>', 'repeat count', '1')
-  .action(async (key: string, options: { count: string }) => {
+  .action(async (key: string, options: { count: string; device?: string }) => {
     try {
+      setDeviceSerial(options.device)
       await press({ key, count: Number(options.count) })
     } catch (error) {
       handleError(error)
     }
   })
 
-program
-  .command('scroll')
+applyDeviceOption(program
+  .command('scroll'))
   .argument('<direction>')
   .option('--amount <n>', 'scroll amount', '3')
   .option('--x <n>')
   .option('--y <n>')
   .action(async (
     direction: ScrollDirection,
-    options: { amount: string; x?: string; y?: string }
+    options: { amount: string; x?: string; y?: string; device?: string }
   ) => {
     try {
+      setDeviceSerial(options.device)
       const at: Point | undefined = options.x !== undefined && options.y !== undefined
         ? { x: Number(options.x), y: Number(options.y) }
         : undefined
@@ -103,21 +113,22 @@ program
     }
   })
 
-program
-  .command('agent')
+applyDeviceOption(program
+  .command('agent'))
   .argument('<task>')
   .option('--max-turns <n>', 'maximum turns', '30')
   .option('--provider <provider>', 'anthropic|openai|gemini')
   .option('--screenshot-quality <number>', 'longest screenshot edge in pixels', '800')
   .action(async (
     task: string,
-    options: { maxTurns: string; provider?: ProviderName; screenshotQuality: string }
+    options: { maxTurns: string; provider?: ProviderName; screenshotQuality: string; device?: string }
   ) => {
     try {
       await runAgent(task, {
         maxTurns: Number(options.maxTurns),
         provider: options.provider,
-        screenshotMaxEdge: Number(options.screenshotQuality)
+        screenshotMaxEdge: Number(options.screenshotQuality),
+        deviceSerial: options.device
       })
     } catch (error) {
       handleError(error)

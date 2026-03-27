@@ -63,4 +63,5 @@ export interface AgentOptions {
   maxTurns?: number
   provider?: ProviderName
   screenshotMaxEdge?: number
+  deviceSerial?: string
 }

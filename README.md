@@ -55,6 +55,7 @@ Key variables:
 - `GEMINI_MODEL`
 - `TIZEN_DISPLAY_WIDTH`
 - `TIZEN_DISPLAY_HEIGHT`
+- `TIZEN_DEVICE_SERIAL`
 
 Anthropic notes:
 - Default model: `claude-haiku-4-5-20251001`
@@ -87,6 +88,7 @@ AI_PROVIDER=gemini tizen-cu agent "설정 앱을 열어줘"
 Screenshot sizing:
 - `tizen-cu agent` defaults to `800px` longest edge
 - `tizen-cu screenshot` defaults to `1568px` longest edge
+- `--device <serial>` or `TIZEN_DEVICE_SERIAL` can be used when multiple devices are connected
 
 Examples:
 
