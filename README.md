@@ -1,23 +1,72 @@
 # tizen-computer-use
 
-Tizen TV/IoT 기기를 AI agent로 자율 제어하는 CLI 도구.
+CLI for AI-driven control of Tizen TV and headed IoT devices.
 
-## 설치
+The project is being built in phases:
+- Phase 1: SDB-based screenshot and input control
+- Phase 2: Aurum gRPC and UI-aware control
+- Phase 3: Native on-device transport without SDB
 
+Current implementation status: Phase 1 is implemented and under stabilization.
+
+## What It Does
+
+Today, the project can:
+- Capture device screenshots through `enlightenment_info -dump_screen`
+- Send touch, mouse wheel, and keyboard input through `winfo`
+- Run an agent loop on top of screenshot-based state observation
+- Switch AI providers through environment configuration
+
+## Current Scope
+
+Phase 1 currently assumes:
+- a development machine connected to a Tizen device through `sdb`
+- root-enabled screenshot capture on the device
+- screenshot-driven control rather than accessibility-tree-driven control
+
+This is the current working baseline, not the final architecture.
+
+## Requirements
+
+- Node.js 20+ recommended
+- `sdb` installed and available in `PATH`
+- A connected Tizen TV or headed IoT device
+- Root-enabled access for `enlightenment_info`
+- API credentials for at least one supported provider
+
+## Installation
+
+```bash
 npm install
 npm run build
 npm link
+```
 
-## 사전 조건
+## Configuration
 
-- SDB가 설치되어 있고 기기와 연결된 상태
-- .env 파일 설정 (.env.example 참고)
+Copy `.env.example` to `.env` and configure the provider you want to use.
 
-## 사용법
+Key variables:
+- `AI_PROVIDER`: `anthropic`, `openai`, or `gemini`
+- `ANTHROPIC_API_KEY`
+- `ANTHROPIC_MODEL`
+- `OPENAI_API_KEY`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
+- `TIZEN_DISPLAY_WIDTH`
+- `TIZEN_DISPLAY_HEIGHT`
 
-### 직접 명령어
+Anthropic notes:
+- Default model: `claude-haiku-4-5-20251001`
+- Computer-use beta/tool version is selected automatically from the configured model
 
+## CLI Usage
+
+### Direct commands
+
+```bash
 tizen-cu screenshot --output ./screen.png
+tizen-cu screenshot --json
 tizen-cu click 960 540
 tizen-cu click 960 540 --button right
 tizen-cu click 960 540 --count 2
@@ -25,26 +74,65 @@ tizen-cu type "hello world"
 tizen-cu press enter
 tizen-cu press back --count 3
 tizen-cu scroll down --amount 3 --x 960 --y 540
-tizen-cu screenshot --json
+```
 
-### Agent 모드
+### Agent mode
 
-# 기본 (anthropic)
+```bash
 tizen-cu agent "Netflix 앱을 열고 추천 콘텐츠를 찾아줘"
-
-# OpenAI로 교체
 tizen-cu agent "현재 화면을 설명해줘" --provider openai
+AI_PROVIDER=gemini tizen-cu agent "설정 앱을 열어줘"
+```
 
-# .env로 기본 프로바이더 설정
-AI_PROVIDER=openai tizen-cu agent "볼륨을 올려줘"
+Screenshot sizing:
+- `tizen-cu agent` defaults to `800px` longest edge
+- `tizen-cu screenshot` defaults to `1568px` longest edge
 
-## 세션 재개 (Codex 사용 시)
+Examples:
 
-새 Codex 세션 시작 시 아래 문장을 첫 줄에 붙여넣을 것:
-"AGENTS.md와 docs/progress.md를 읽고 현재 상태를 파악한 뒤 작업을 이어서 진행해줘."
+```bash
+tizen-cu agent "작업" --screenshot-quality 800
+tizen-cu agent "작업" --screenshot-quality 1568
+```
 
-## Phase 로드맵
+## Architecture Direction
 
-- Phase 1 (현재): SDB transport — PC에서 TV 원격 제어
-- Phase 2: Aurum gRPC — UI 트리 기반 안정적 제어
-- Phase 3: Native C + N-API — SDB 없는 온디바이스 실행
+The project is intentionally split along two boundaries:
+
+- Transport layer: the internal control mechanism should be replaceable by phase
+- Provider layer: AI backends should remain interchangeable
+
+### Phase 1
+
+- Screenshot transport: `enlightenment_info -dump_screen` -> `sdb pull`
+- Input transport: `winfo -touchgen`, `winfo -keygen`, `winfo -mousegen`
+- State model: screenshot-driven
+
+### Phase 2
+
+- Aurum gRPC integration
+- More reliable UI-aware control
+- Accessibility or UI-tree-oriented interaction
+
+### Phase 3
+
+- Native capture/input transport on the device
+- Removal of the SDB dependency for runtime control
+
+## Known Limitations
+
+- Phase 1 depends on SDB and root-enabled screenshot capture
+- State recognition is still primarily screenshot-based
+- Mini-app transitions may not produce strong process/window changes
+- Real-device scenario validation is still ongoing
+- Gemini integration uses screenshot + JSON action generation rather than official computer-use tooling
+
+## Roadmap
+
+- Stabilize Phase 1 on real devices
+- Start Phase 2 investigation with Aurum gRPC
+- Move toward on-device native transport in Phase 3
+
+## License
+
+No license file has been added yet.
